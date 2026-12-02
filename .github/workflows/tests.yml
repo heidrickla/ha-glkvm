@@ -10,7 +10,8 @@ on:
 
 # Nothing here writes to the repository, publishes, or comments on a pull
 # request. Each job reads the repository and nothing else.
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   tests:
