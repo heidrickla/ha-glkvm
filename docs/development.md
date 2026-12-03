@@ -12,6 +12,6 @@ python -m mypy custom_components/glkvm
 python tools/validate_local.py
 ```
 
-The firmware work this was built on, including the provisioning that addresses the two stock-firmware behaviors in the README, lives in the [glkvm-firmware](https://github.com/heidrickla/glkvm-firmware) repository.
+The firmware work this was built on, including the provisioning that addresses the two stock-firmware behaviors in [docs/reference.md](reference.md#device-behavior), lives in the [glkvm-firmware](https://github.com/heidrickla/glkvm-firmware) repository.
 
 Open an issue before a large change. Run the four commands above before sending one; the same checks run in CI. Commit messages follow Conventional Commits (`type(scope): description`).

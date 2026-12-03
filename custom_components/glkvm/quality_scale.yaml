@@ -44,7 +44,7 @@ rules:
       (already in Home Assistant) plus the standard library.
   docs-actions:
     status: done
-    comment: README lists every action with every field, whether it is required, and its default.
+    comment: docs/reference.md lists every action with every field, whether it is required, and its default.
   docs-conditions:
     status: exempt
     comment: This integration provides no conditions.
@@ -172,14 +172,14 @@ rules:
   docs-examples:
     status: done
     comment: |
-      Four examples in the README; the one using `!input` is written as a
+      Examples in docs/examples.md, one in the README; the one using `!input` is written as a
       script blueprint, the only place that tag resolves.
   docs-known-limitations: done
   docs-supported-devices: done
   docs-supported-functions:
     status: done
     comment: |
-      The README's entity table and its disabled-by-default list match the
+      The entity table in docs/reference.md and its disabled-by-default list match the
       code; tests/ha/test_entities.py checks the disabled set.
   docs-troubleshooting: done
   docs-use-cases: done
