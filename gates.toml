@@ -11,8 +11,8 @@ name = "ruff"
 command = ["bash", "-c", "ruff check . && ruff format --check ."]
 paths = ["custom_components/**", "tests/**", "tools/**", "conftest.py", "pyproject.toml"]
 
-# Offline hassfest, HACS and cross-file checks; needs PyYAML, which the ha-app-builder venv has.
+# Offline hassfest, HACS and cross-file checks use Python 3.14 with PyYAML.
 [[gate]]
 name = "validate"
-command = ["bash", "-c", "$HOME/venvs/ha-app-builder/bin/python tools/validate_local.py"]
-paths = ["custom_components/**", "tools/validate_local.py", "hacs.json", "pyproject.toml", "README.md", "docs/**"]
+command = ["bash", "-c", 'exec "${GLKVM_VALIDATE_PYTHON:-python3.14}" tools/validate_local.py']
+paths = ["custom_components/**", "tools/validate_local.py", "tools/_netblocks.py", "hacs.json", "pyproject.toml", "README.md", "docs/**", "gates.toml", ".gitea/workflows/validate.yml"]

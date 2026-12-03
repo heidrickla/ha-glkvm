@@ -83,6 +83,11 @@ jobs:
           print(f"{len(rules)} rules; still todo: {', '.join(todo) or 'none'}")
           PY
 
+      - name: Offline HACS and hassfest checks
+        timeout-minutes: 15
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" tools/validate_local.py
+
   # The only job with Home Assistant installed, so it runs tests/ha/ and
   # mypy strict.
   home-assistant:
