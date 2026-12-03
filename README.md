@@ -28,7 +28,7 @@ target:
   entity_id: switch.rack_kvm_host_power
 ```
 
-Requirements, the first likely setup failures and their fixes are under [Requirements](#requirements) and [Troubleshooting](#troubleshooting). Full documentation is this README; [docs/contributing.md](docs/contributing.md) covers development.
+Requirements, the first likely setup failures and their fixes are under [Requirements](#requirements) and [Troubleshooting](#troubleshooting). Full documentation is this README; [docs/development.md](docs/development.md) covers development.
 
 ## What you get
 
@@ -157,10 +157,10 @@ The unit's kvmd is GL.iNet's fork of PiKVM 4.82. Upstream PiKVM units are not a 
 
 ## Requirements
 
-- Home Assistant 2026.3 or newer. That is the release that reads a custom integration's brand images from its own folder; the code itself uses nothing newer than 2025.4.
+- Home Assistant 2026.3 or newer. That is the release that reads a custom integration's brand images from its own folder.
 - A GL.iNet KVM reachable from Home Assistant on your LAN, by IP address.
 - Its password, unless you have disabled authentication on the unit.
-- Stock firmware. Every call goes to stock kvmd and GL.iNet endpoints over `https://<unit>`. No module the glkvm-firmware project patches (Redfish, OCR, VNC, port 8888, Prometheus export) is on a path this integration uses. Two settings change what you see, both lines in the unit's `/etc/kvmd/override.yaml`; Device behavior names them.
+- Stock firmware. Every call goes to stock kvmd and GL.iNet endpoints over `https://<unit>`. No module the [glkvm-firmware](https://github.com/heidrickla/glkvm-firmware) project patches (Redfish, OCR, VNC, port 8888, Prometheus export) is on a path this integration uses. Two settings change what you see, both lines in the unit's `/etc/kvmd/override.yaml`; Device behavior names them.
 
 ## Installation
 
@@ -349,7 +349,7 @@ Download diagnostics from the device page for a report with the host, serial, cr
 
 ## Development
 
-Tests, linting and the offline HACS and hassfest checks are described in [docs/contributing.md](docs/contributing.md), which is also the contribution guide.
+Tests, linting and the offline HACS and hassfest checks are described in [docs/development.md](docs/development.md), which is also the contribution guide.
 
 ## Quality scale
 
@@ -359,4 +359,4 @@ Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing and license
 
-See [docs/contributing.md](docs/contributing.md). Released under the [MIT license](LICENSE).
+See [docs/development.md](docs/development.md). Released under the [MIT license](LICENSE).
