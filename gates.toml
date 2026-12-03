@@ -1,0 +1,18 @@
+# The gates a change to ha-glkvm lands under: `ship land` runs each gate whose paths match a staged or
+# branch-changed file, and every gate without paths. They are the forge CI's lint job commands.
+
+# Whitespace errors in what the branch adds over the forge.
+[[gate]]
+name = "diff"
+command = ["git", "diff", "--check", "gitea/main...HEAD"]
+
+[[gate]]
+name = "ruff"
+command = ["bash", "-c", "ruff check . && ruff format --check ."]
+paths = ["custom_components/**", "tests/**", "tools/**", "conftest.py", "pyproject.toml"]
+
+# Offline hassfest, HACS and cross-file checks; needs PyYAML, which the ha-app-builder venv has.
+[[gate]]
+name = "validate"
+command = ["bash", "-c", "$HOME/venvs/ha-app-builder/bin/python tools/validate_local.py"]
+paths = ["custom_components/**", "tools/validate_local.py", "hacs.json", "pyproject.toml", "README.md", "docs/**"]
