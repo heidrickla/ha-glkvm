@@ -2,6 +2,13 @@
 
 Everything a user of this integration would notice, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the version numbers are the ones in `manifest.json`. Changes that only move code around, or that touch tests and CI, are not listed unless they change what the integration does.
 
+## [0.4.1] - 2026-12-03
+
+### Changed
+
+- The README opens with a quickstart, names the device behavior of stock firmware neutrally and links the contribution guide, `docs/development.md`. Both screenshots are retaken.
+- The test suites run on Linux only; the Windows compatibility shim is removed.
+
 ## [0.4.0] - 2026-11-21
 
 ### Added
