@@ -1,6 +1,8 @@
 # GL.iNet KVM for Home Assistant
 
-Local (no cloud) Home Assistant integration for GL.iNet Comet KVM-over-IP units: the host's power, its screen, the virtual USB drive, the keyboard and mouse gadget, Wake-on-LAN, and the KVM's own health, all as entities on one device. Built and verified against a GL-RM10 (Comet Pro) on firmware 1.10.0. Everything talks to the unit over your LAN through the same API its own web interface uses.
+A local, no-cloud Home Assistant integration that controls a GL.iNet Comet KVM-over-IP unit: host power, screen, virtual USB drive, keyboard and mouse, Wake-on-LAN and the KVM's own health, as entities on one device.
+
+Everything talks to the unit over your LAN through the same API its own web interface uses. Built against a GL-RM10 (Comet Pro) on firmware 1.10.0; see [Supported devices](#supported-devices).
 
 ## Screenshots
 
@@ -11,6 +13,22 @@ Setup asks for the address and password; a discovered unit asks only for the pas
 ![The GL.iNet KVM device page with power, virtual media and capture entities](docs/images/device.png)
 
 The device page, captured against the test suite's recorded kvmd answers.
+
+## Quickstart
+
+| Step | Do |
+|---|---|
+| Install | Press the HACS button under [Installation](#installation), download, restart Home Assistant. |
+| Add | Settings -> Devices & Services -> Add Integration -> GL.iNet KVM. Enter the unit's IP address and its web interface password. |
+| Try it | Call the action below from Developer tools -> Actions. The host's power switch turns on. |
+
+```yaml
+action: switch.turn_on
+target:
+  entity_id: switch.rack_kvm_host_power
+```
+
+Requirements, the first likely setup failures and their fixes are under [Requirements](#requirements) and [Troubleshooting](#troubleshooting). Full documentation is this README; [docs/contributing.md](docs/contributing.md) covers development.
 
 ## What you get
 
@@ -133,7 +151,7 @@ kvmd also has its own per-port endpoints, `/api/switch/atx/power` and `/api/swit
 | GL-RM10 Comet Pro | 1.10.0 | Every entity and action is built against recorded answers from this unit. |
 | GL-RM10 Comet Pro | 1.8.1 | No health sensors: that firmware has no `health` section, and a test covers an answer shaped that way. |
 | GL-RM1 Comet | any | Same kvmd fork and API. |
-| GL-RM4PE Comet X | 1.10.1 | Everything above, plus the port switch and per-port power. The switch and the two-factor login were checked against a live unit with 2FA on; the tests use fixtures in the shape it answers with, not a verbatim recording. Per-port power is built from the unit's firmware (the USB-A sockets' power following the active port was checked live) and GL.iNet's documentation, and has not been run against an ATX board on this model. |
+| GL-RM4PE Comet X | 1.10.1 | Everything above, plus the port switch and per-port power. The port switch and the two-factor login run against a live unit with 2FA on; the tests use fixtures in the shape it answers with. Per-port power follows the unit's firmware (the USB-A sockets' power follows the active port) and GL.iNet's documentation. |
 
 The unit's kvmd is GL.iNet's fork of PiKVM 4.82. Upstream PiKVM units are not a target: the integration relies on GL.iNet's additions (`hdmi.signal`, the ATX board's power reading, the firmware version and hostname endpoints, the Wake-on-LAN list), and degrades where they are absent rather than guessing.
 
@@ -142,7 +160,7 @@ The unit's kvmd is GL.iNet's fork of PiKVM 4.82. Upstream PiKVM units are not a 
 - Home Assistant 2026.3 or newer. That is the release that reads a custom integration's brand images from its own folder; the code itself uses nothing newer than 2025.4.
 - A GL.iNet KVM reachable from Home Assistant on your LAN, by IP address.
 - Its password, unless you have disabled authentication on the unit.
-- Stock firmware. Every call goes to stock kvmd and GL.iNet endpoints over `https://<unit>`. No module the glkvm-firmware project patches (Redfish, OCR, VNC, port 8888, Prometheus export) is on a path this integration uses. Two settings change what you see, both lines in the unit's `/etc/kvmd/override.yaml`; Known limitations names them.
+- Stock firmware. Every call goes to stock kvmd and GL.iNet endpoints over `https://<unit>`. No module the glkvm-firmware project patches (Redfish, OCR, VNC, port 8888, Prometheus export) is on a path this integration uses. Two settings change what you see, both lines in the unit's `/etc/kvmd/override.yaml`; Device behavior names them.
 
 ## Installation
 
@@ -288,7 +306,7 @@ sequence:
       keys: ["ControlLeft", "KeyL"]
 ```
 
-## Known limitations
+## Device behavior
 
 - The Screen camera is a still-image camera. kvmd serves the current frame as a JPEG; GL.iNet's live path is WebRTC and its raw H.264 stream is not something the camera platform can play. Cards refresh the still every two seconds.
 - On stock firmware the camera has a picture only while GL.iNet's own web UI is watching, otherwise it reports no image. Their firmware starts kvmd's streamer on demand. Setting `kvmd: {streamer: {forever: true}}` in `/etc/kvmd/override.yaml` on the unit keeps it running, so the still is there at every refresh; a repair issue says so when the streamer has been stopped for three polls.
@@ -312,8 +330,8 @@ sequence:
 | The KVM is not discovered | Home Assistant sees mDNS only on networks it is attached to, and the announcement is filtered on the model. Add the unit by address. |
 | A KVM that changed address is not followed | Its entry has no stored certificate yet, or the unit presents a different certificate (after a reset, or a firmware that regenerates it). Use Reconfigure to set the new address. |
 | A discovered KVM you already have is offered as a new device | Its entry has no stored MAC yet. Adding it anyway is safe: it is recognised by its serial and updates the entry you have. |
-| Camera and capture sensors unavailable, the rest fine | The streamer is not running on the unit. See known limitations. |
-| Virtual media entities unavailable, the rest fine | The mass-storage gadget is offline. See known limitations. |
+| Camera and capture sensors unavailable, the rest fine | The streamer is not running on the unit. See Device behavior. |
+| Virtual media entities unavailable, the rest fine | The mass-storage gadget is offline. See Device behavior. |
 | Power entities unavailable, the rest fine | No ATX board is attached to the unit. On a Comet X, none on the active port's USB-A socket. |
 | `power` with a `port` says no ATX board answered | That port has no board in its own USB-A socket on the back, or the board took longer than 15 seconds to appear. |
 | No CPU temperature, CPU usage or Memory usage sensors | The firmware has no health section (1.8.1), or the unit has not answered a health read yet. They appear on the first poll that has one. |
@@ -331,19 +349,7 @@ Download diagnostics from the device page for a report with the host, serial, cr
 
 ## Development
 
-- `custom_components/glkvm/api.py`, `models.py` and `totp.py` import nothing from Home Assistant. `tests/test_api.py`, `tests/test_models.py` and `tests/test_totp.py` load them by path and run on a bare interpreter against `tests/fixtures/`, which are the bodies a real GL-RM10 sent, with its serial, hostname and the household's MAC and IP addresses replaced. `switch_rm4pe.json` and `system_get_config.json` are written in the shape a GL-RM4PE answers with, with invented port names; `test_totp.py` checks the code generator against the RFC 6238 test vectors.
-- `tests/ha/` covers the Home Assistant layer with the client replaced by a fake that answers from the same fixtures. The GitHub `Tests` workflow runs it on every push against Home Assistant 2026.8.3 (pytest-homeassistant-custom-component 0.13.357) on Python 3.14, with mypy in strict mode and both suites measured into one coverage figure that fails the job under 95%. The suite skips where the Home Assistant test harness is absent. On Windows `tests/winposix.py`, loaded by `-p tests.winposix` from `pyproject.toml`, supplies the POSIX modules Home Assistant imports and the two shims its event loop needs, so both suites run there too.
-- `python tools/validate_local.py` is the offline half of the hassfest and HACS checks plus every cross-file consistency check, including a scan for user-facing exceptions raised without a translation key. Its published-tree scan reads every file git lists except the binary suffixes, and refuses private IPv4 and IPv6 address literals, private-suffix and dotless URL hosts, and any host name listed in `HA_DEV_HOST_NAMES`, comma separated. The forge job supplies that list from a secret. The GitHub job does not, because the failure line prints the name it matched.
-- `python tools/make_brand.py` regenerates the brand images and checks their sizes, transparency and fill.
-
-```bash
-python -m pytest tests/ -q
-python -m ruff check . && python -m ruff format --check .
-python -m mypy custom_components/glkvm
-python tools/validate_local.py
-```
-
-The firmware work this was built on, including the provisioning that fixes the two stock-firmware limitations above, lives in the `glkvm-firmware` repository.
+Tests, linting and the offline HACS and hassfest checks are described in [docs/contributing.md](docs/contributing.md), which is also the contribution guide.
 
 ## Quality scale
 
@@ -351,6 +357,6 @@ Built to Home Assistant's Integration Quality Scale, tracked rule by rule in [`q
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Licence
+## Contributing and license
 
-MIT.
+See [docs/contributing.md](docs/contributing.md). Released under the [MIT license](LICENSE).
