@@ -14,7 +14,7 @@ Press the button, download, and restart Home Assistant when it asks.
 
 Manual install: copy `custom_components/glkvm/` into your Home Assistant `config/custom_components/` directory and restart.
 
-A unit on the same network usually shows up under Settings -> Devices & Services as Discovered; press Add on it. Otherwise start the setup here:
+Under Settings → Devices & services, select Add on a discovered unit or start setup here.
 
 [![Open your Home Assistant instance and start setting up GL.iNet KVM.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=glkvm)
 
@@ -39,10 +39,7 @@ A unit on the same network usually shows up under Settings -> Devices & Services
 | Verify the KVM's certificate (Advanced) | Off by default; turn on only if you have installed your own certificate. |
 | Two-factor secret (Advanced) | Only with two-factor authentication on: the base32 text under the QR code the unit showed at 2FA setup. |
 
-After setup:
-
-- Reconfigure changes the address, port, credentials, two-factor secret or certificate check.
-- There are no other options.
+Use Reconfigure to change the address, port, credentials, two-factor secret or certificate check.
 
 ## What you get
 
