@@ -530,13 +530,13 @@ class GlkvmClient:
         )
 
     async def switch_set_active(self, port: int) -> None:
-        """Switch the KVM to a port, 0-based on the wire.
-
-        kvmd answers once the switch has happened, about 2.5 s on a GL-RM4PE.
-        """
+        """Switch to a 0-based port and confirm the hardware's selection."""
         if isinstance(port, bool) or not isinstance(port, int) or port < 0:
             raise ValueError(f"invalid switch port {port!r}")
         await self._post("/api/switch/set_active", params={"port": str(port)})
+        switch = await self.get_switch()
+        if switch is None or switch.active_port != port:
+            raise GlkvmError(f"The KVM did not confirm port {port + 1}")
 
     async def wol_wake(self, mac: str) -> None:
         """Send a magic packet from the KVM to a machine on its LAN."""

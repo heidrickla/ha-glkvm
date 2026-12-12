@@ -626,16 +626,38 @@ def test_any_other_switch_error_reaches_the_caller():
         _run(client.get_switch())
 
 
-def test_set_active_sends_the_zero_based_port():
-    session = _Session([_json({"ok": True, "result": {}})])
-    _run(_client(session).switch_set_active(2))
-    call = session.calls[0]
+@pytest.mark.parametrize("port", range(4))
+def test_set_active_sends_and_confirms_the_zero_based_port(port):
+    switch = fixture("switch_rm4pe.json")
+    switch["result"]["summary"]["active_port"] = port
+    session = _Session([_json({"ok": True, "result": {}}), _json(switch)])
+    _run(_client(session).switch_set_active(port))
+    call, readback = session.calls
     assert call["method"] == "POST"
     assert call["url"] == "https://192.0.2.15/api/switch/set_active"
-    assert call["params"] == {"port": "2"}
+    assert call["params"] == {"port": str(port)}
     assert call["data"] is None
     # Switching waits for the hardware; it gets the command timeout.
     assert call["timeout"] is api._TIMEOUT_COMMAND
+    assert readback["method"] == "GET"
+    assert readback["url"] == "https://192.0.2.15/api/switch"
+
+
+@pytest.mark.parametrize("reported_port", [0, -1])
+def test_set_active_fails_when_the_hardware_does_not_confirm_the_target(reported_port):
+    switch = fixture("switch_rm4pe.json")
+    switch["result"]["summary"]["active_port"] = reported_port
+    session = _Session([_json({"ok": True, "result": {}}), _json(switch)])
+    with pytest.raises(api.GlkvmError, match="did not confirm port 3"):
+        _run(_client(session).switch_set_active(2))
+
+
+def test_set_active_fails_if_the_switch_disappears_before_readback():
+    session = _Session(
+        [_json({"ok": True, "result": {}}), _Resp(404, b"404: Not Found", "text/plain")]
+    )
+    with pytest.raises(api.GlkvmError, match="did not confirm port 3"):
+        _run(_client(session).switch_set_active(2))
 
 
 @pytest.mark.parametrize("port", [-1, True, 1.5, "2"])

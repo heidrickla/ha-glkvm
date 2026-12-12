@@ -64,7 +64,7 @@ The five actions are administrator actions. A call from a non-administrator is r
 | `wait` | no, default `true` | Wait for the KVM to finish the action before returning. |
 | `port` | no | Comet X only. The port whose host to control, `1` to `4` as printed on the unit. Without it, the host on the active port. |
 
-`glkvm.set_active_port` switches a Comet X to one of its ports. It refuses on a unit without the port switch, and refuses a port number the unit does not have.
+`glkvm.set_active_port` switches a Comet X to one of its ports and checks that the KVM reports it as active. It refuses on a unit without the port switch, and refuses a port number the unit does not have.
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -84,7 +84,7 @@ The GL-RM4PE has a four-port KVM switch built in. The integration reads it from 
 
 | Entity id (device named "KVM") | Unique id | What it is |
 |---|---|---|
-| `select.kvm_active_port` | `<serial>_active_port` | Options are the port names, current option is the active port. Selecting one sends `POST /api/switch/set_active?port=<0-3>`; the unit answers once it has switched, about 2.5 s later, and the integration re-reads its state. |
+| `select.kvm_active_port` | `<serial>_active_port` | Options are the port names, and the current option is the active port. Selecting one sends `POST /api/switch/set_active?port=<0-3>` and checks the active port with `GET /api/switch` before reporting success. |
 | `sensor.kvm_active_port` | `<serial>_active_port` | The active port as a number, 1 to 4, matching the labels on the unit. Unknown while kvmd reports no active port. |
 | `binary_sensor.kvm_port_1_video` ... `_port_4_video` | `<serial>_port_1_video` ... `<serial>_port_4_video` | On while that port's HDMI input has a source (kvmd's `video.links`). Device class plug. |
 
@@ -121,7 +121,7 @@ kvmd also has its own per-port endpoints, `/api/switch/atx/power` and `/api/swit
 | GL-RM10 Comet Pro | 1.10.0 | Every entity and action is built against recorded answers from this unit. |
 | GL-RM10 Comet Pro | 1.8.1 | No health sensors: that firmware has no `health` section, and a test covers an answer shaped that way. |
 | GL-RM1 Comet | any | Same kvmd fork and API. |
-| GL-RM4PE Comet X | 1.10.1 | Everything above, plus the port switch and per-port power. The port switch and the two-factor login run against a live unit with 2FA on; the tests use fixtures in the shape it answers with. Per-port power follows the unit's firmware (the USB-A sockets' power follows the active port) and GL.iNet's documentation. |
+| GL-RM4PE Comet X | 1.10.1, 1.10.3 | Adds the port switch and per-port power. Port switching and two-factor login were tested on 1.10.1 hardware, and the 1.10.3 firmware was checked offline. For per-port power, the rear USB-A socket follows the active port. |
 
 The unit's kvmd is GL.iNet's fork of PiKVM 4.82. Upstream PiKVM units are not a target: the integration relies on GL.iNet's additions (`hdmi.signal`, the ATX board's power reading, the firmware version and hostname endpoints, the Wake-on-LAN list), and degrades where they are absent rather than guessing.
 
@@ -137,5 +137,5 @@ Home Assistant 2026.3 is the minimum because it is the release that reads a cust
 - Power control needs GL.iNet's ATX board. Without it the power switch and the three buttons are unavailable, and the `power` action refuses.
 - Keyboard connected and Mouse connected are lazy. kvmd updates them on the next successful write, so a host that has stopped polling the gadget still reads connected until something is typed.
 - Port names are read-only here. Set them in GL.iNet's web UI; the integration picks them up at the next poll.
-- On a Comet X, the camera, the capture sensors, Video signal, the keyboard and mouse, and the power entities all follow the active port. There is one capture pipeline, not four, and one ATX board answers at a time.
+- On a Comet X, the camera, capture sensors, Video signal, keyboard and mouse, virtual media drive, and power entities follow the active port. The image library and its free space are shared by all ports. One ATX board answers at a time.
 - Discovery needs mDNS to reach Home Assistant. The announcement is filtered on the model, so only Comet KVMs are offered; a unit on a segment that does not forward mDNS has to be added by address. A unit whose entry has no stored MAC yet is offered as a new device until its serial is read, at which point it is recognised and its address updated rather than duplicated.

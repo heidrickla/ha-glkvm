@@ -109,8 +109,7 @@ class GlkvmActivePortSelect(GlkvmEntity, SelectEntity):
 
     Options are the port names set in GL.iNet's web UI, falling back to kvmd's
     own port names and then to "Port 1" to "Port 4" (see SwitchState.labels).
-    Selecting one switches the KVM; the unit answers once it has switched,
-    about 2.5 s later.
+    The client confirms the selected port from the KVM's active-port readback.
     """
 
     _attr_translation_key = "active_port"
