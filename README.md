@@ -61,7 +61,8 @@ Use Reconfigure to change the address, port, credentials, two-factor secret or c
 | sensor | CPU temperature, CPU usage, Memory usage | The KVM's own health. |
 | switch, button, binary sensor | *channel* | One per user-GPIO channel configured on the unit (admin for switches and buttons). |
 | select, sensor | Active port | Comet X only: shows and switches the active port (select is admin). |
-| binary sensor | Port 1 video to Port 4 video | Comet X only: whether each HDMI input has a source. |
+| binary sensor | Port 1 video to Port 4 video | Comet X only. Whether each HDMI input has a source. |
+| binary sensor | Port 1 USB-C to Port 4 USB-C | Comet X only. Whether the KVM detects a USB-C link on each port. |
 | action | `glkvm.type_text` | Types text into the host (admin). |
 | action | `glkvm.send_keys` | Presses a key combination on the host (admin). |
 | action | `glkvm.wake` | Sends a Wake-on-LAN packet from the KVM (admin). |

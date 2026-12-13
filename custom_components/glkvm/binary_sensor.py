@@ -1,4 +1,4 @@
-"""Binary sensors: video signal, the HID gadget, GPIO inputs, and port video."""
+"""Binary sensors: video signal, the HID gadget, GPIO inputs, and port links."""
 
 from __future__ import annotations
 
@@ -90,8 +90,9 @@ async def async_setup_entry(
         entry,
         async_add_entities,
         lambda switch: [
-            GlkvmPortVideoSensor(coordinator, index)
+            GlkvmPortLinkSensor(coordinator, index, usb=usb)
             for index in range(switch.port_count)
+            for usb in (False, True)
         ],
     )
 
@@ -152,33 +153,43 @@ class GlkvmGpioInput(GlkvmEntity, BinarySensorEntity):
         return current.state if current else None
 
 
-class GlkvmPortVideoSensor(GlkvmEntity, BinarySensorEntity):
-    """Whether a source is plugged in and powered on one GL-RM4PE port's HDMI.
+class GlkvmPortLinkSensor(GlkvmEntity, BinarySensorEntity):
+    """One HDMI or USB-C link on a GL-RM4PE port.
 
     Named and keyed by the port number printed on the unit (1 to 4), never by
     the port's name, which the user can change at any time.
     """
 
-    _attr_translation_key = "port_video"
     _attr_device_class = BinarySensorDeviceClass.PLUG
 
-    def __init__(self, coordinator: GlkvmCoordinator, index: int) -> None:
-        super().__init__(coordinator, f"port_{index + 1}_video", section=SECTION_SWITCH)
+    def __init__(self, coordinator: GlkvmCoordinator, index: int, *, usb: bool) -> None:
+        suffix = "usb" if usb else "video"
+        super().__init__(
+            coordinator, f"port_{index + 1}_{suffix}", section=SECTION_SWITCH
+        )
+        self._usb = usb
+        if usb:
+            self._attr_translation_key = "port_usb"
+        else:
+            self._attr_translation_key = "port_video"
         self._index = index
         self._attr_translation_placeholders = {"port": str(index + 1)}
 
     @property
     @override
     def available(self) -> bool:
-        switch = self.data.switch
-        return (
-            super().available
-            and switch is not None
-            and switch.video_link(self._index) is not None
-        )
+        return super().available and self.is_on is not None
 
     @property
     @override
     def is_on(self) -> bool | None:
         switch = self.data.switch
-        return switch.video_link(self._index) if switch else None
+        if switch is None:
+            return None
+        if self._usb:
+            return (
+                switch.usb_links[self._index]
+                if self._index < len(switch.usb_links)
+                else None
+            )
+        return switch.video_link(self._index)

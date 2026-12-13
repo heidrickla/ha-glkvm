@@ -21,6 +21,7 @@
 | *channel* | switch, button or binary sensor | One per user-GPIO channel configured on the unit: relays, smart plugs, KVM switch ports. |
 | Active port | select | Comet X only. Which of the four ports the KVM shows and types into; picking one switches. See [Port switch](#port-switch-comet-x). |
 | Active port | sensor | Comet X only. The active port as the number printed on the unit, 1 to 4. |
+| Port 1 USB-C ... Port 4 USB-C | binary sensor | Comet X only. Each port reports its USB-C link independently of HDMI and the active port. |
 | Port 1 video ... Port 4 video | binary sensor | Comet X only. Whether a source is plugged in and putting out video on that port's HDMI input. |
 
 Memory available, both network rates, the H.264 bitrate and the stream client count are there too, disabled by default.
@@ -86,6 +87,7 @@ The GL-RM4PE has a four-port KVM switch built in. The integration reads it from 
 |---|---|---|
 | `select.kvm_active_port` | `<serial>_active_port` | Options are the port names, and the current option is the active port. Selecting one sends `POST /api/switch/set_active?port=<0-3>` and checks the active port with `GET /api/switch` before reporting success. |
 | `sensor.kvm_active_port` | `<serial>_active_port` | The active port as a number, 1 to 4, matching the labels on the unit. Unknown while kvmd reports no active port. |
+| `binary_sensor.kvm_port_1_usb_c` ... `_port_4_usb_c` | `<serial>_port_1_usb` ... `<serial>_port_4_usb` | On when the corresponding `usb_otg.links` value is true. Missing values show as unavailable. Check keyboard and mouse operation separately on the selected host. |
 | `binary_sensor.kvm_port_1_video` ... `_port_4_video` | `<serial>_port_1_video` ... `<serial>_port_4_video` | On while that port's HDMI input has a source (kvmd's `video.links`). Device class plug. |
 
 The select and the sensor share a unique id; Home Assistant keys entities by platform as well, so they do not collide. The binary sensors are named and keyed by the printed port number, never by the port's name, so renaming a port changes neither.

@@ -30,6 +30,7 @@ LABELS = ["Workstation", "Port 2", "Build box", "Media player"]
 
 SELECT = "select.kvm_active_port"
 SENSOR = "sensor.kvm_active_port"
+PORT_USB = [f"binary_sensor.kvm_port_{n}_usb_c" for n in range(1, 5)]
 PORT_VIDEO = [f"binary_sensor.kvm_port_{n}_video" for n in range(1, 5)]
 
 
@@ -62,7 +63,7 @@ async def test_a_unit_without_a_switch_gets_no_switch_entities(
 ):
     await setup_entry(hass, config_entry)
     registry = er.async_get(hass)
-    for entity_id in (SELECT, SENSOR, *PORT_VIDEO):
+    for entity_id in (SELECT, SENSOR, *PORT_VIDEO, *PORT_USB):
         assert hass.states.get(entity_id) is None, entity_id
         assert registry.async_get(entity_id) is None, entity_id
     # Absence is not a failure: nothing is unavailable, and the switch is not
@@ -84,6 +85,26 @@ async def test_the_action_refuses_a_unit_without_a_switch(
 
 
 # ------------------------------------------------------------- entities
+
+
+async def test_usb_links_are_independent_of_video_and_selection(
+    hass, rm4pe, config_entry
+):
+    await setup_entry(hass, config_entry)
+    registry = er.async_get(hass)
+    for n, entity_id in enumerate(PORT_USB, start=1):
+        assert registry.async_get(entity_id).unique_id == f"{SERIAL}_port_{n}_usb"
+    assert [hass.states.get(e).state for e in PORT_USB] == ["on", "off", "off", "off"]
+    rm4pe.switch = replace(RM4PE_SWITCH, usb_links=(False, True, None))
+    await _poll(hass, config_entry)
+    assert [hass.states.get(e).state for e in PORT_USB] == [
+        "off",
+        "on",
+        "unavailable",
+        "unavailable",
+    ]
+    assert [hass.states.get(e).state for e in PORT_VIDEO] == ["on", "off", "on", "on"]
+    assert hass.states.get(SENSOR).state == "1"
 
 
 async def test_the_switch_entities_and_their_ids(hass, rm4pe, config_entry):
@@ -225,7 +246,7 @@ async def test_a_failed_switch_read_takes_only_the_switch_entities(
     rm4pe.read_fail["switch"] = GlkvmConnectionError("timed out")
     await _poll(hass, config_entry)
     assert config_entry.runtime_data.last_update_success is True
-    for entity_id in (SELECT, SENSOR, *PORT_VIDEO):
+    for entity_id in (SELECT, SENSOR, *PORT_VIDEO, *PORT_USB):
         assert hass.states.get(entity_id).state == "unavailable", entity_id
     assert hass.states.get("switch.kvm_host_power").state == "on"
 
@@ -288,6 +309,7 @@ async def test_a_switch_that_answers_late_still_gets_its_entities(
     assert hass.states.get(SELECT).state == "Workstation"
     assert hass.states.get(SENSOR).state == "1"
     assert hass.states.get(PORT_VIDEO[3]).state == "on"
+    assert hass.states.get(PORT_USB[3]).state == "off"
     # A later poll does not add them twice.
     await _poll(hass, config_entry)
     registry = er.async_get(hass)
@@ -296,7 +318,7 @@ async def test_a_switch_that_answers_late_still_gets_its_entities(
         for e in er.async_entries_for_config_entry(registry, config_entry.entry_id)
         if "port" in e.unique_id
     ]
-    assert len(ours) == 6
+    assert {e.entity_id for e in ours} == {SELECT, SENSOR, *PORT_VIDEO, *PORT_USB}
 
 
 async def test_a_switch_that_disappears_makes_its_entities_unavailable(
@@ -306,7 +328,7 @@ async def test_a_switch_that_disappears_makes_its_entities_unavailable(
     rm4pe.switch = None
     await _poll(hass, config_entry)
     assert config_entry.runtime_data.last_update_success is True
-    for entity_id in (SELECT, SENSOR, *PORT_VIDEO):
+    for entity_id in (SELECT, SENSOR, *PORT_VIDEO, *PORT_USB):
         assert hass.states.get(entity_id).state == "unavailable", entity_id
 
 

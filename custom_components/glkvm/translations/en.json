@@ -121,6 +121,9 @@
       "gpio_input": {
         "name": "{channel}"
       },
+      "port_usb": {
+        "name": "Port {port} USB-C"
+      },
       "port_video": {
         "name": "Port {port} video"
       }

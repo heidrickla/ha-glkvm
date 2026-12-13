@@ -22,6 +22,9 @@
       "gpio_input": {
         "default": "mdi:electric-switch"
       },
+      "port_usb": {
+        "default": "mdi:usb-port"
+      },
       "port_video": {
         "default": "mdi:video-input-hdmi",
         "state": {
