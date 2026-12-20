@@ -22,7 +22,7 @@ Under Settings → Devices & services, select Add on a discovered unit or start 
 
 | Need | Detail |
 |---|---|
-| Device | GL.iNet Comet KVM: GL-RM1 Comet, GL-RM10 Comet Pro (firmware 1.8.1 or 1.10.0), GL-RM4PE Comet X (firmware 1.10.1). See [supported devices](docs/reference.md#supported-devices). |
+| Device | GL.iNet Comet KVM: GL-RM1 Comet, GL-RM10 Comet Pro (firmware 1.8.1 or 1.10.0), GL-RM4PE Comet X (firmware 1.10.1 to 1.10.5). See [supported devices](docs/reference.md#supported-devices). |
 | Firmware | Stock GL.iNet firmware, reached over `https://<unit>` on your LAN. |
 | Account | The password of the unit's web interface, unless authentication is disabled on the unit. |
 | Power control | GL.iNet's ATX board; on a Comet X, one per port. |

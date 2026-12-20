@@ -2,15 +2,20 @@
 
 Everything a user of this integration would notice, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the version numbers are the ones in `manifest.json`. Changes that only move code around, or that touch tests and CI, are not listed unless they change what the integration does.
 
-## Unreleased
+## [0.5.0] - 2026-12-20
 
-- Comet X shows the USB-C link for each of its four ports alongside the existing HDMI sensors.
+### Added
 
-## [0.4.1] - 2026-12-03
+- Port 1 USB-C to Port 4 USB-C binary sensors on a Comet X: whether the KVM sees a USB-C link on each port, read independently of HDMI and of the active port.
+
+### Fixed
+
+- Switching a Comet X port, through the Active port select or `glkvm.set_active_port`, now reads the active port back from the KVM and fails with an error when the KVM does not report the requested port, instead of reporting success once the request was accepted.
 
 ### Changed
 
 - The README opens with a quickstart, names the device behavior of stock firmware neutrally and links the contribution guide, `docs/development.md`. Both screenshots are retaken.
+- GL-RM4PE Comet X firmware 1.10.5 is listed as supported.
 - The test suites run on Linux only; the Windows compatibility shim is removed.
 
 ## [0.4.0] - 2026-11-21

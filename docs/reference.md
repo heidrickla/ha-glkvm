@@ -123,7 +123,7 @@ kvmd also has its own per-port endpoints, `/api/switch/atx/power` and `/api/swit
 | GL-RM10 Comet Pro | 1.10.0 | Every entity and action is built against recorded answers from this unit. |
 | GL-RM10 Comet Pro | 1.8.1 | No health sensors: that firmware has no `health` section, and a test covers an answer shaped that way. |
 | GL-RM1 Comet | any | Same kvmd fork and API. |
-| GL-RM4PE Comet X | 1.10.1, 1.10.3 | Adds the port switch and per-port power. Port switching and two-factor login were tested on 1.10.1 hardware, and the 1.10.3 firmware was checked offline. For per-port power, the rear USB-A socket follows the active port. |
+| GL-RM4PE Comet X | 1.10.1, 1.10.3, 1.10.5 | Adds the port switch and per-port power. Port switching and two-factor login were tested on 1.10.1 hardware, and the 1.10.3 firmware was checked offline. On 1.10.5 the port switch, port names, camera, capture, virtual media and the HDMI and USB-C link sensors were checked on a unit driving four hosts. For per-port power, the rear USB-A socket follows the active port. |
 
 The unit's kvmd is GL.iNet's fork of PiKVM 4.82. Upstream PiKVM units are not a target: the integration relies on GL.iNet's additions (`hdmi.signal`, the ATX board's power reading, the firmware version and hostname endpoints, the Wake-on-LAN list), and degrades where they are absent rather than guessing.
 
