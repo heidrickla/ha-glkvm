@@ -131,7 +131,7 @@ jobs:
           # under half the time; 0.11.31 is the uv the harness itself pins.
           python -m venv .venv
           .venv/bin/python -m pip install --quiet "uv==0.11.31"
-          .venv/bin/python -m uv pip install --quiet --python .venv/bin/python \
+          .venv/bin/python -m uv pip install -c constraints.txt --quiet --python .venv/bin/python \
             "mypy==1.18.2" Pillow \
             "PyTurboJPEG==1.8.3" "av==17.0.1" "numpy==2.3.2" \
             "pytest-homeassistant-custom-component==0.13.357"

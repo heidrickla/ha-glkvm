@@ -1,0 +1,3 @@
+# habluetooth as Home Assistant 2026.8.3 names it (its package_constraints.txt): 10.0.0 dropped
+# recover_adapter, which the pytest plugin patches. Move it with the plugin's pin.
+habluetooth==6.26.5
